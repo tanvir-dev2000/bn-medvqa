@@ -1,0 +1,18 @@
+{
+  "test": {
+    "total": 2500,
+    "kept": 2499,
+    "duplicate": 1
+  },
+  "val": {
+    "total": 1500,
+    "kept": 1500
+  },
+  "train": {
+    "total": 245727,
+    "kept": 38812,
+    "duplicate": 37,
+    "held_out_input": 4015,
+    "missing": 202863
+  }
+}

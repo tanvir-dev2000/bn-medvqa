@@ -1,0 +1,45 @@
+{
+  "rows": 196,
+  "ids": 196,
+  "groups": {
+    "text_answered": 88,
+    "text_unanswered": 11,
+    "image-text_answered": 37,
+    "image-text_unanswered": 60
+  },
+  "complete_triples": 196,
+  "unique_texts": {
+    "question": 196,
+    "question_bn": 196,
+    "question_en": 196
+  },
+  "decoded": 97,
+  "unique_pixels": 97,
+  "chest_matches": 0,
+  "train_text_matches": {
+    "question": 0,
+    "question_bn": 0
+  },
+  "types": {
+    "Story-based": 111,
+    "Direct": 85
+  },
+  "categories": {
+    "Gastroenterology/Digestive": 9,
+    "Other": 31,
+    "Dermatology/Skin": 49,
+    "Dental/Oral": 15,
+    "Orthopedics/Musculoskeletal": 13,
+    "Pulmonology/Respiratory": 3,
+    "Gynecology/Obstetrics": 38,
+    "Psychiatry/Mental Health": 2,
+    "Oncology/Cancer": 2,
+    "Cardiology/Heart": 5,
+    "Urology/Sexual Health": 4,
+    "Ophthalmology/Eye": 1,
+    "Hematology/Blood": 1,
+    "Endocrinology/Hormones": 5,
+    "Pediatrics/Child Health": 16,
+    "Neurology": 2
+  }
+}

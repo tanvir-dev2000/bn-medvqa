@@ -1,0 +1,14 @@
+{
+  "official": {
+    "test": 200,
+    "train": 3500
+  },
+  "unique_pixels": 1496,
+  "shared_ids": 0,
+  "shared_pixels": 0,
+  "prepared": {
+    "test": 200,
+    "train": 3167,
+    "validation": 333
+  }
+}

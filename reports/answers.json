@@ -1,0 +1,13 @@
+{
+  "train_labels": 620,
+  "train_singletons": 512,
+  "validation_rows": 333,
+  "validation_unseen_rows": 62,
+  "validation_coverage_by_vocabulary_size": {
+    "10": 0.6607,
+    "50": 0.7598,
+    "100": 0.7838,
+    "250": 0.7898,
+    "620": 0.8138
+  }
+}

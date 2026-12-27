@@ -1,0 +1,5 @@
+ResNet-18 torch.Size([1, 512])
+Image and question features torch.Size([1, 1280])
+ByT5 torch.Size([1, 1, 384])
+Flower 1.23.0 FedAvg(accept_failures=True)
+CUDA available True

@@ -1,0 +1,10 @@
+.venv/
+.audit/
+data/
+models/
+logs/
+runs/
+__pycache__/
+.ipynb_checkpoints/
+.env
+.venv312/
