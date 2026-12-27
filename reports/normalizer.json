@@ -1,0 +1,24 @@
+{
+  "general": {
+    "steps": 400,
+    "batch": 8,
+    "learning_rate": 0.0005,
+    "eligible": 29091,
+    "unique_rows": 3200,
+    "first25": 1.566664366722107,
+    "last25": 0.2552672106027603,
+    "seconds": 79.9,
+    "peak_allocated_mib": 3938
+  },
+  "adapted": {
+    "steps": 300,
+    "batch": 8,
+    "learning_rate": 0.0003,
+    "eligible": 2000,
+    "unique_rows": 2000,
+    "first25": 0.16125098168849944,
+    "last25": 0.08171878585591913,
+    "seconds": 60.8,
+    "peak_allocated_mib": 4297
+  }
+}

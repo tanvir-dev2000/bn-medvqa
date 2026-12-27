@@ -1,0 +1,16 @@
+stage,set,n,cer,wer,exact,capped,both_correct_pct
+raw,medical,666,95.11051,100.00000,0.00000,0,0.00000
+raw,unique_medical,338,95.70068,100.00000,0.00000,0,
+raw,alternate,333,93.03606,100.00000,0.00000,0,
+raw,general,96,88.98783,103.96694,0.00000,0,
+raw,standard,333,97.18496,100.00000,0.00000,0,
+general,medical,666,17.47964,50.27694,1.35135,1,0.90090
+general,unique_medical,338,19.18328,52.69608,2.07101,1,
+general,alternate,333,19.29430,56.39476,0.90090,0,
+general,general,96,20.33244,55.53719,5.20833,1,
+general,standard,333,15.66499,44.15911,1.80180,1,
+adapted,medical,666,1.10120,3.77644,80.18018,0,78.37838
+adapted,unique_medical,338,1.30913,5.04902,72.48521,0,
+adapted,alternate,333,0.95386,3.57503,81.08108,0,
+adapted,general,96,20.54022,52.56198,8.33333,2,
+adapted,standard,333,1.24855,3.97784,79.27928,0,

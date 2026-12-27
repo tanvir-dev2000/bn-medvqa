@@ -1,14 +1,51 @@
 # bn-medvqa · Federated medical VQA in Bangla and Banglish
 
-**CSE711** · Updated 27 Dec 2026 23:16, Dhaka (UTC+06:00) · **Exploratory analysis complete**
+**CSE711** · Updated 27 Dec 2026 23:26, Dhaka (UTC+06:00) · **ByT5-small pilot complete**
 
 Can four simulated hospitals train a model that answers the same chest X-ray question correctly across Bangla and different Banglish spellings?
 
-[Executed notebook](notebooks/01_eda.ipynb) · [Results as JSON](reports/eda.json) · [Paper review](reports/resource_review.md) · [Progress log](#progress-log) · [Reproduce the analysis](#reproduce-the-analysis)
+[Normalization notebook](notebooks/02_normalization.ipynb) · [Validation metrics](reports/normalization.csv) · [EDA notebook](notebooks/01_eda.ipynb) · [EDA results](reports/eda.json) · [Paper review](reports/resource_review.md) · [Progress log](#progress-log) · [Reproduce the analysis](#reproduce-the-analysis)
 
-> **What we learned.** The leading limitation is the answer vocabulary. Only 23 of 70 validation questions about a condition have an answer that appears in training. We also found 2,431 held-out BanglaTLit inputs in BanglaDual training. We need to address both issues before comparing models.
+> **Latest result.** After medical adaptation, character error rate on synthetic medical validation questions fell from 17.48% to 1.10%. Both spellings normalized exactly for **261 of 333 questions**. These scores measure conversion to Bangla script. VQA accuracy and federated performance remain unmeasured.
 
-We have run data checks and pretrained model forward passes. Fine-tuning and federated training are pending. All percentages below describe the data. Model accuracy, F1 and normalization error rates remain unmeasured.
+## Banglish variants and normalization
+
+The [variant generator](scripts/variants.py) uses a [270-word spelling table](scripts/lexicon.tsv) to produce two Latin-script forms for each of 3,700 X-ray questions. This gives 6,334 training, 666 validation and 400 test variants. For example, the two generated forms of a training question are *pneumonia kothay obosthito?* and *niumonia kothae obosthito?*
+
+The spellings are synthetic and await fluent-speaker review. The table covers the vocabulary of all splits. Each split uses the same rules, so this pilot tests a familiar spelling system. It cannot establish how well the model handles real patient language.
+
+**Leakage checks.** We found 178 Latin strings with multiple Bangla targets. For medical fine-tuning we excluded ambiguous inputs and any training pair whose complete source or target occurred in medical validation or test. That left [1,309 distinct pairs covering 657 Bangla wordings](reports/variants.json). The test split and BanTMedQA were never scored during this pilot.
+
+### Training on one RTX 3070
+
+| Stage | Examples | Updates | Learning rate |
+|---|---|---:|---:|
+| General | 3,200 shuffled BanglaTLit pairs from 29,091 length-eligible training rows | 400 | 0.0005 |
+| Adapted | 1,309 medical pairs plus 691 general examples repeated from stage one, cycled for 2,400 presentations | 300 | 0.0003 |
+
+Both stages update all ByT5-small parameters with Adafactor, batch size 8, BF16 autocasting and seed 711. The solid lines show 20-step means over per-token training losses. [Run statistics](reports/normalizer.json) · [General trace](reports/loss-general.csv) · [Adaptation trace](reports/loss-adapted.csv)
+
+![Training loss for general and medical stages](reports/figures/byt5-loss.png)
+
+### Validation results
+
+Character error rate (CER) counts insertions, deletions and substitutions per reference Unicode code point. Lower is better. Exact match requires the entire normalized string to match after NFC and whitespace cleanup. Higher is better.
+
+| Validation set | Inputs | General CER | Adapted CER | General exact | Adapted exact |
+|---|---:|---:|---:|---:|---:|
+| All medical variants | 666 | 17.48% | 1.10% | 1.35% | 80.18% |
+| Standard spelling | 333 | 15.66% | 1.25% | 1.80% | 79.28% |
+| Alternate spelling | 333 | 19.29% | 0.95% | 0.90% | 81.08% |
+| Unique wording × style | 338 | 19.18% | 1.31% | 2.07% | 72.49% |
+| BanglaTLit sample | 96 | 20.33% | 20.54% | 5.21% | 8.33% |
+
+![General and adapted checkpoints compared on validation questions](reports/figures/byt5-validation.png)
+
+Medical word error rate fell from 50.28% to 3.78%. Giving each distinct wording and spelling style equal weight produces 72.49% exact match for the adapted model. On a fixed sample of 96 length-eligible BanglaTLit validation pairs, CER rose from 20.33% to 20.54%. The second stage also has more training steps. A matched run continuing only on BanglaTLit would isolate the contribution of medical data.
+
+**[Error review](reports/normalization-categories.csv).** The adapted model matched 60 of 126 position variants (47.62%). These account for 66 of 132 total mismatches. Some errors involve spelling alternatives such as কোনো and কোনও. Other mismatches require individual review. A local queue of all 132 mismatches is available in `runs/byt5-pilot/validation_review.csv`. Greedy generation reached the 256-byte limit on two adapted general examples and zero adapted medical examples. All capped outputs are included.
+
+**Next decision.** Review both variants and generated text for changes to anatomy, negation, laterality and numbers before feeding the normalizer into the VQA model. Keep raw Banglish as a baseline.
 
 ## Progress log
 
@@ -16,6 +53,7 @@ Times are local to Dhaka. The most recent update appears first.
 
 | Date and time | Completed work | Evidence |
 |---|---|---|
+| 27 Dec 2026 23:26 | Generated 7,400 variants, trained two ByT5-small stages and evaluated both checkpoints on validation | [Pilot](notebooks/02_normalization.ipynb) · [Metrics](reports/normalization.csv) |
 | 27 Dec 2026 23:16 | Prepared the team summary with all three plots and instructions to regenerate them | [Figures](reports/figures) |
 | 27 Dec 2026 23:14 | Finished two successful EDA runs with identical aggregate JSON. Checked eight code cells and three charts | [Notebook](notebooks/01_eda.ipynb) · commit `e193798` |
 | 27 Dec 2026 23:10 | Recorded the reproducible setup, dependency lock, dataset audits and model checks in Git | [Setup](setup.sh) · commit `653739f` |
@@ -82,7 +120,7 @@ Reserve all 196 for external normalization testing after model selection. Only 3
 ## Experiment plan
 
 1. **Build paired questions.** Prepare two independently reviewed Banglish spellings for each original test question. Preserve anatomy, side, numbers, units and negation. Keep all versions with the same image.
-2. **Train the normalizer.** Fine-tune ByT5-small on BanglaTLit. Compare with a filtered BanglaDual augmentation run using character and word error rates and clinical meaning checks.
+2. **Extend the normalization pilot.** Review errors from the initial ByT5-small run. Compare with a filtered BanglaDual augmentation run using character and word error rates and clinical meaning checks.
 3. **Establish baselines.** Combine 512 ResNet-18 features with 768 XLM-RoBERTa-base features. Compare question-only, image-only and combined models. Report results by question category.
 4. **Simulate four hospitals.** Assign disjoint image groups with different language mixes. Compare local, pooled and sample-weighted Flower FedAvg training using matched budgets. Simulation provides no formal privacy guarantee.
 5. **Evaluate correctness and consistency.** Compare raw and normalized questions for each regime. Report accuracy, macro F1, per-client results and the fraction correct across all spellings. Track agreement separately because identical predictions can all be wrong.
@@ -102,6 +140,17 @@ source .venv312/bin/activate
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=900 notebooks/01_eda.ipynb
 python scripts/export_figures.py
 ```
+
+### Rerun normalization
+
+After the core setup, activate the same environment. The second notebook needs a BF16-capable CUDA GPU. Run from the repository root.
+
+```bash
+source .venv312/bin/activate
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=900 notebooks/02_normalization.ipynb
+```
+
+The notebook builds `data/processed/medical_variants.csv` and `medical_tune.csv`, then trains or reuses local checkpoints in `runs/byt5-pilot/{general,adapted}`. On a clean clone both stages train. Back up the run directory and set `REUSE=False` before changing data or settings. Generated questions, predictions and weights stay local. The repository contains the generation rules, training code, aggregate results and charts.
 
 ## Updating the team
 

@@ -1,0 +1,14 @@
+{
+  "questions": 3700,
+  "variants": 7400,
+  "vocabulary": 270,
+  "ambiguous_inputs": 178,
+  "candidate_pairs": 1834,
+  "adaptation_pairs": 1309,
+  "adaptation_targets": 657,
+  "splits": {
+    "train": 3167,
+    "validation": 333,
+    "test": 200
+  }
+}

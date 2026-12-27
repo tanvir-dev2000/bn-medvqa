@@ -1,0 +1,11 @@
+category,sum,size,stage,exact_pct
+abnormality,0,136,general,0.00000
+condition,0,140,general,0.00000
+modality,9,130,general,6.92308
+organ,0,134,general,0.00000
+position,0,126,general,0.00000
+abnormality,105,136,adapted,77.20588
+condition,132,140,adapted,94.28571
+modality,113,130,adapted,86.92308
+organ,124,134,adapted,92.53731
+position,60,126,adapted,47.61905
