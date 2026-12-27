@@ -1,12 +1,35 @@
 # bn-medvqa · Federated medical VQA in Bangla and Banglish
 
-**CSE711** · Updated 27 Dec 2026 23:26, Dhaka (UTC+06:00) · **ByT5-small pilot complete**
+**CSE711** · Updated 27 Dec 2026 23:32, Dhaka (UTC+06:00) · **Pooled VQA baselines complete**
 
 Can four simulated hospitals train a model that answers the same chest X-ray question correctly across Bangla and different Banglish spellings?
 
-[Normalization notebook](notebooks/02_normalization.ipynb) · [Validation metrics](reports/normalization.csv) · [EDA notebook](notebooks/01_eda.ipynb) · [EDA results](reports/eda.json) · [Paper review](reports/resource_review.md) · [Progress log](#progress-log) · [Reproduce the analysis](#reproduce-the-analysis)
+[VQA notebook](notebooks/03_vqa_baselines.ipynb) · [VQA scores](reports/vqa-summary.csv) · [Normalization notebook](notebooks/02_normalization.ipynb) · [Validation metrics](reports/normalization.csv) · [EDA notebook](notebooks/01_eda.ipynb) · [EDA results](reports/eda.json) · [Paper review](reports/resource_review.md) · [Progress log](#progress-log) · [Reproduce the analysis](#reproduce-the-analysis)
 
-> **Latest result.** After medical adaptation, character error rate on synthetic medical validation questions fell from 17.48% to 1.10%. Both spellings normalized exactly for **261 of 333 questions**. These scores measure conversion to Bangla script. VQA accuracy and federated performance remain unmeasured.
+> **Latest result.** ByT5 normalization raised combined-model accuracy from 13.06% to 49.65% on synthetic Banglish. On original Bangla, the question-only model scored 49.35% and the combined model scored 49.15%. We need stronger evidence of visual reasoning before attributing gains to the X-rays.
+
+## Pooled VQA baselines
+
+We trained nine classifiers on the same 3,167 original Bangla training questions. Each model used a fixed 20-epoch budget and three seeds. The image encoder was a frozen ImageNet ResNet-18 and the text encoder was frozen XLM-RoBERTa-base. The combined head used both feature vectors. No category labels were supplied to the classifiers. The test split remains unscored.
+
+| Mean validation accuracy | Original Bangla | Raw Banglish | ByT5-normalized Banglish | Original Bangla macro F1 |
+|---|---:|---:|---:|---:|
+| Image only | 18.02% | 18.02% | 18.02% | 0.85% |
+| Question only | 49.35% | 10.16% | 48.45% | 7.53% |
+| Combined | 49.15% | 13.06% | 49.65% | 4.39% |
+
+![Validation accuracy across input forms and original Bangla categories](reports/figures/vqa-baselines.png)
+
+- **Normalization.** The combined model gained 36.59 percentage points on 666 variants of 333 validation questions. Both spellings received the correct answer for 49.45% of questions after normalization, up from 11.11%. The synthetic spelling rules are shared across splits. Performance on naturally written Banglish is unknown.
+- **Image use.** Shuffling images 20 times per seed reduced combined accuracy on original Bangla from 49.15% to 45.47%. Correct image pairing helped this classifier. Its difference from question-only was −0.20 points with a paired 95% interval of −3.47 to +2.97. The strongest category gain was on abnormality questions (80.88% versus 70.59%).
+- **Rare answers.** The most frequent training answer alone scores 18.92%. Macro F1 weights all 106 validation answer strings equally. The combined model struggles on conditions (9.05% accuracy) and positions (10.58%). Keep the 62 unseen answers in the denominator.
+- **Error review.** The [triage](reports/error-triage.csv) covers 132 failed normalizations. Of these, 68 involve imaging or medical terms, 34 common spelling differences, 19 question particles and 11 other wording changes. These are review priorities. Clinical meaning still needs independent review. No scores were adjusted.
+
+![Mean training losses and validation accuracy with one standard deviation across three seeds](reports/figures/vqa-learning.png)
+
+The combined training loss keeps falling after validation accuracy levels off. Before federated simulation, compare regularization and image features on the same splits and preserve the question-only control. [Scores by seed](reports/vqa-seeds.csv) · [Category results](reports/vqa-categories.csv) · [Paired intervals](reports/vqa-intervals.csv) · [Learning curves](reports/vqa-learning.csv). Intervals use 5,000 resamples of 130 validation image groups and are conditional on the fitted models.
+
+> **Normalization pilot.** After medical adaptation, character error rate on synthetic medical validation questions fell from 17.48% to 1.10%. Both spellings normalized exactly for **261 of 333 questions**. These scores measure conversion to Bangla script. Federated training remains pending.
 
 ## Banglish variants and normalization
 
@@ -45,7 +68,7 @@ Medical word error rate fell from 50.28% to 3.78%. Giving each distinct wording 
 
 **[Error review](reports/normalization-categories.csv).** The adapted model matched 60 of 126 position variants (47.62%). These account for 66 of 132 total mismatches. Some errors involve spelling alternatives such as কোনো and কোনও. Other mismatches require individual review. A local queue of all 132 mismatches is available in `runs/byt5-pilot/validation_review.csv`. Greedy generation reached the 256-byte limit on two adapted general examples and zero adapted medical examples. All capped outputs are included.
 
-**Next decision.** Review both variants and generated text for changes to anatomy, negation, laterality and numbers before feeding the normalizer into the VQA model. Keep raw Banglish as a baseline.
+**Review priority.** Check anatomical terms, negation, laterality and numbers with a fluent reviewer before interpreting the normalized results.
 
 ## Progress log
 
@@ -53,6 +76,7 @@ Times are local to Dhaka. The most recent update appears first.
 
 | Date and time | Completed work | Evidence |
 |---|---|---|
+| 27 Dec 2026 23:32 | Triaged all 132 mismatches, trained nine classifier heads and measured image dependence and normalization effects | [VQA notebook](notebooks/03_vqa_baselines.ipynb) · [Results](reports/vqa-summary.csv) |
 | 27 Dec 2026 23:26 | Generated 7,400 variants, trained two ByT5-small stages and evaluated both checkpoints on validation | [Pilot](notebooks/02_normalization.ipynb) · [Metrics](reports/normalization.csv) |
 | 27 Dec 2026 23:16 | Prepared the team summary with all three plots and instructions to regenerate them | [Figures](reports/figures) |
 | 27 Dec 2026 23:14 | Finished two successful EDA runs with identical aggregate JSON. Checked eight code cells and three charts | [Notebook](notebooks/01_eda.ipynb) · commit `e193798` |
@@ -151,6 +175,17 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 ```
 
 The notebook builds `data/processed/medical_variants.csv` and `medical_tune.csv`, then trains or reuses local checkpoints in `runs/byt5-pilot/{general,adapted}`. On a clean clone both stages train. Back up the run directory and set `REUSE=False` before changing data or settings. Generated questions, predictions and weights stay local. The repository contains the generation rules, training code, aggregate results and charts.
+
+### Rerun the pooled baselines
+
+Run notebook 02 first to produce the local validation predictions. Then execute the following from the repository root.
+
+```bash
+source .venv312/bin/activate
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=900 notebooks/03_vqa_baselines.ipynb
+```
+
+[Feature extraction](scripts/vqa_features.py) reads only the official training files and caches local features. [Training and evaluation](scripts/vqa_baseline.py) writes the heads, row-level predictions and normalization review queues under `runs/vqa/`. Only aggregate results are published for this phase.
 
 ## Updating the team
 

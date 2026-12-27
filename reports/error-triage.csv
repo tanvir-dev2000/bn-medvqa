@@ -1,0 +1,6 @@
+review_type,abnormality,condition,modality,organ,position,All
+Medical or imaging term,0,0,0,10,58,68
+Other wording,1,6,1,0,3,11
+Question particle,0,0,14,0,5,19
+Spelling variant,30,2,2,0,0,34
+All,31,8,17,10,66,132
