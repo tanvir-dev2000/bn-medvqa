@@ -1,0 +1,7 @@
+input,method,accuracy,sd,macro_f1
+normalized,FedAvg,50.55055,0.45872,4.04331
+normalized,Local,49.24925,1.04027,4.50622
+normalized,Pooled,50.25025,0.17338,4.91450
+raw,FedAvg,47.64765,0.62512,3.45079
+raw,Local,47.14715,0.79452,4.10132
+raw,Pooled,47.84785,0.34676,4.09992

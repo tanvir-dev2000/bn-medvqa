@@ -1,0 +1,16 @@
+model,control,delta,low,high
+ResNet,Question,-0.20020,-3.46825,2.97130
+ResNet,ResNet,0.00000,0.00000,0.00000
+ResNet,ResNet_shuffle,4.30764,1.51005,7.07190
+DenseNet,Question,-0.60060,-3.74876,2.82833
+DenseNet,ResNet,-0.40040,-3.65994,2.81831
+DenseNet,DenseNet_shuffle,4.18418,1.38195,7.02300
+Gated,Question,-0.60060,-3.54446,2.57202
+Gated,ResNet,-0.40040,-3.77372,2.86299
+Gated,Gated_shuffle,3.44011,0.74396,6.23501
+Blend,Question,-0.40040,-3.33333,2.61075
+Blend,ResNet,-0.20020,-2.67962,2.34758
+Blend,Blend_shuffle,3.14982,0.51010,5.78867
+Bilinear,Question,-0.20020,-3.40572,3.02074
+Bilinear,ResNet,0.00000,-1.80187,1.89947
+Bilinear,Bilinear_shuffle,4.40774,1.71280,7.13089

@@ -1,0 +1,4 @@
+,delta,low,high
+FedAvg normalization,2.90290,0.52906,5.31254
+Normalized FedAvg minus Local,1.30130,-2.38824,5.02982
+Normalized FedAvg minus Pooled,0.30030,-2.28017,2.91580

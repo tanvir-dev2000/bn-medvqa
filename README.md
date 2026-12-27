@@ -1,12 +1,68 @@
 # bn-medvqa · Federated medical VQA in Bangla and Banglish
 
-**CSE711** · Updated 27 Dec 2026 23:32, Dhaka (UTC+06:00) · **Pooled VQA baselines complete**
+**CSE711** · Updated 27 Dec 2026 23:41, Dhaka (UTC+06:00) · **Visual comparison and Flower simulation complete**
 
-Can four simulated hospitals train a model that answers the same chest X-ray question correctly across Bangla and different Banglish spellings?
+[Flower notebook](notebooks/05_flower.ipynb) · [Visual comparison](notebooks/04_visual.ipynb) · [Pooled baselines](notebooks/03_vqa_baselines.ipynb) · [Normalization](notebooks/02_normalization.ipynb) · [EDA](notebooks/01_eda.ipynb) · [Progress log](#progress-log) · [Reproduce](#reproduce-the-analysis)
 
-[VQA notebook](notebooks/03_vqa_baselines.ipynb) · [VQA scores](reports/vqa-summary.csv) · [Normalization notebook](notebooks/02_normalization.ipynb) · [Validation metrics](reports/normalization.csv) · [EDA notebook](notebooks/01_eda.ipynb) · [EDA results](reports/eda.json) · [Paper review](reports/resource_review.md) · [Progress log](#progress-log) · [Reproduce the analysis](#reproduce-the-analysis)
+Can four simulated hospitals train a model that answers chest X-ray questions consistently across Bangla and different Banglish spellings?
 
-> **Latest result.** ByT5 normalization raised combined-model accuracy from 13.06% to 49.65% on synthetic Banglish. On original Bangla, the question-only model scored 49.35% and the combined model scored 49.15%. We need stronger evidence of visual reasoning before attributing gains to the X-rays.
+## Four hospitals with Flower FedAvg
+
+**Round 20.** FedAvg scored 47.65% on raw mixed-script questions and 50.55% with ByT5 normalization. The local and pooled controls used the same fixed input assignments, initial weights and number of passes through the training data. Results average three seeds. We have not evaluated the official test set.
+
+| Training | Raw accuracy % | Normalized accuracy % | Raw macro F1 % | Normalized macro F1 % |
+|---|---:|---:|---:|---:|
+| Local | 47.15 | 49.25 | 4.10 | 4.51 |
+| Pooled | 47.85 | 50.25 | 4.10 | 4.91 |
+| FedAvg | 47.65 | 50.55 | 3.45 | 4.04 |
+
+![Validation accuracy by round, with one standard deviation over seeds](reports/figures/fl-rounds.png)
+
+**Paired comparisons.** We resampled the 130 validation X-rays 5,000 times, keeping all questions about an image together. Intervals describe this validation sample, conditional on fitted heads and the chosen client partition.
+
+- ByT5 effect within FedAvg, changing both training and validation inputs, +2.90 points (95% interval +0.53 to +5.31).
+- Normalized FedAvg minus independent local models, +1.30 points (95% interval -2.39 to +5.03).
+- Normalized FedAvg minus pooled training, +0.30 points (95% interval -2.28 to +2.92).
+
+These are mixed-language results on 333 questions. The earlier normalization pilot scored both synthetic variants of every validation question. Its scores use a different input distribution. Macro F1 weights all 106 validation labels equally, including answers the training vocabulary cannot produce.
+
+### Client results
+
+| Hospital | Local normalized % | Pooled normalized % | FedAvg raw % | FedAvg normalized % |
+|---|---:|---:|---:|---:|
+| 1 | 39.84 | 41.06 | 36.59 | 37.80 |
+| 2 | 51.55 | 53.10 | 55.81 | 56.20 |
+| 3 | 57.72 | 57.72 | 50.00 | 57.32 |
+| 4 | 47.79 | 49.00 | 47.79 | 50.60 |
+
+![Per-hospital validation scores at the final round](reports/figures/fl-clients.png)
+
+We partitioned 1,175 training X-rays and 130 validation X-rays into four groups with no shared image IDs or decoded pixels. The target shares of synthetic Banglish were 10%, 35%, 65% and 90%. The clients have different images and questions, so differences between sites cannot isolate language effects. Local accuracy pools each hospital's predictions on its own validation rows.
+
+**Simulation scope.** Flower 1.23 runs four NumPyClient adapters sequentially in one process. Each client trains a classifier head for one local epoch per round. All four updates are weighted by question count using Flower FedAvg. Independent checks verified every layer of the first and last aggregates in each run. AdamW state resets each round for all methods. The frozen encoders, ByT5 model, answer vocabulary and feature centers were prepared centrally. This is a simulation without formal privacy guarantees or real hospital deployment.
+
+[Partitions](reports/clients.csv) · [All rounds](reports/fl-rounds.csv) · [Seed scores](reports/fl-scores.csv) · [Per-client scores](reports/fl-clients.csv) · [Intervals](reports/fl-intervals.csv)
+
+## Visual feature comparison
+
+**The new heads did not improve overall validation accuracy.** The bilinear model tied the original ResNet model. We retained ResNet for federation. Question-only accuracy remained slightly higher. The visual comparison used original Bangla, 20 epochs and seeds 711–713.
+
+| Model | Correct pairing % | Shuffled % | Pairing gain in points |
+|---|---:|---:|---:|
+| ResNet | 49.15 | 44.84 | 4.31 |
+| DenseNet | 48.75 | 44.56 | 4.18 |
+| Gated | 48.75 | 45.31 | 3.44 |
+| Blend | 48.95 | 45.80 | 3.15 |
+| Bilinear | 49.15 | 44.74 | 4.41 |
+| Question | 49.35 | 49.35 | 0.00 |
+
+![Correct and shuffled image pairing with results by question category](reports/figures/vision.png)
+
+Shuffling images **within question type** 30 times per seed lowered ResNet accuracy by 4.31 points. This supports some use of image features. It does not establish a consistent advantage over text alone. DenseNet raised organ accuracy from 48.76% to 54.73% but reduced abnormality accuracy from 80.88% to 72.55%.
+
+The [TorchXRayVision CheXpert DenseNet-121](https://github.com/mlmed/torchxrayvision) comparison changes both preprocessing and pretraining. Gated adds question-conditioned features and 11 pretrained scores. Blend combines both encoders with stronger dropout. Bilinear modulates question features using the X-ray. These comparisons informed model selection on validation. Confirming generalization requires an independent evaluation.
+
+[Per-seed visual scores](reports/vision-seeds.csv) · [Categories](reports/vision-categories.csv) · [Paired intervals](reports/vision-intervals.csv)
 
 ## Pooled VQA baselines
 
@@ -27,9 +83,9 @@ We trained nine classifiers on the same 3,167 original Bangla training questions
 
 ![Mean training losses and validation accuracy with one standard deviation across three seeds](reports/figures/vqa-learning.png)
 
-The combined training loss keeps falling after validation accuracy levels off. Before federated simulation, compare regularization and image features on the same splits and preserve the question-only control. [Scores by seed](reports/vqa-seeds.csv) · [Category results](reports/vqa-categories.csv) · [Paired intervals](reports/vqa-intervals.csv) · [Learning curves](reports/vqa-learning.csv). Intervals use 5,000 resamples of 130 validation image groups and are conditional on the fitted models.
+The combined training loss keeps falling after validation accuracy levels off. The visual comparison above tests regularization and alternative features on the same splits. [Scores by seed](reports/vqa-seeds.csv) · [Category results](reports/vqa-categories.csv) · [Paired intervals](reports/vqa-intervals.csv) · [Learning curves](reports/vqa-learning.csv). Intervals use 5,000 resamples of 130 validation image groups and are conditional on the fitted models.
 
-> **Normalization pilot.** After medical adaptation, character error rate on synthetic medical validation questions fell from 17.48% to 1.10%. Both spellings normalized exactly for **261 of 333 questions**. These scores measure conversion to Bangla script. Federated training remains pending.
+> **Normalization pilot.** After medical adaptation, character error rate on synthetic medical validation questions fell from 17.48% to 1.10%. Both spellings normalized exactly for **261 of 333 questions**. These scores measure conversion to Bangla script. Federated results appear above.
 
 ## Banglish variants and normalization
 
@@ -76,6 +132,7 @@ Times are local to Dhaka. The most recent update appears first.
 
 | Date and time | Completed work | Evidence |
 |---|---|---|
+| 27 Dec 2026 23:41 | Compared six visual and text configurations, then completed 20-round FedAvg simulations with local and pooled controls | [Visual study](notebooks/04_visual.ipynb) · [Flower](notebooks/05_flower.ipynb) |
 | 27 Dec 2026 23:32 | Triaged all 132 mismatches, trained nine classifier heads and measured image dependence and normalization effects | [VQA notebook](notebooks/03_vqa_baselines.ipynb) · [Results](reports/vqa-summary.csv) |
 | 27 Dec 2026 23:26 | Generated 7,400 variants, trained two ByT5-small stages and evaluated both checkpoints on validation | [Pilot](notebooks/02_normalization.ipynb) · [Metrics](reports/normalization.csv) |
 | 27 Dec 2026 23:16 | Prepared the team summary with all three plots and instructions to regenerate them | [Figures](reports/figures) |
@@ -186,6 +243,18 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 ```
 
 [Feature extraction](scripts/vqa_features.py) reads only the official training files and caches local features. [Training and evaluation](scripts/vqa_baseline.py) writes the heads, row-level predictions and normalization review queues under `runs/vqa/`. Only aggregate results are published for this phase.
+
+### Reproduce the visual comparison and federation
+
+Run notebooks 02 and 03 first. From the project root, use the same CUDA environment. Notebook 04 downloads the [pinned CheXpert weights](scripts/chest.py) and verifies the digest before loading. Notebook 05 uses the selected visual architecture and trains new heads from scratch. It normalizes the assigned training questions with the local ByT5 checkpoint.
+
+```bash
+source .venv312/bin/activate
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 notebooks/04_visual.ipynb
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 notebooks/05_flower.ipynb
+```
+
+[Visual models](scripts/fusion.py) · [Client assignment](scripts/client_data.py) · [Flower driver](scripts/federation.py). Local caches and checkpoints stay in `runs/vision/` and `runs/flower/`.
 
 ## Updating the team
 
