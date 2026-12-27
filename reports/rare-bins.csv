@@ -1,0 +1,73 @@
+method,policy,seed,frequency,n,top1,top5
+FedAvg,Standard,711,Unseen,62,0.00000,0.00000
+FedAvg,Standard,711,Rare,34,0.00000,0.00000
+FedAvg,Standard,711,Medium,49,28.57143,95.91837
+FedAvg,Standard,711,Frequent,188,81.38298,100.00000
+FedAvg,Weighted,711,Unseen,62,0.00000,0.00000
+FedAvg,Weighted,711,Rare,34,0.00000,2.94118
+FedAvg,Weighted,711,Medium,49,20.40816,95.91837
+FedAvg,Weighted,711,Frequent,188,78.19149,100.00000
+FedAvg,Rare shortlist,711,Unseen,62,0.00000,0.00000
+FedAvg,Rare shortlist,711,Rare,34,0.00000,23.52941
+FedAvg,Rare shortlist,711,Medium,49,28.57143,85.71429
+FedAvg,Rare shortlist,711,Frequent,188,81.38298,100.00000
+FedAvg,Standard,712,Unseen,62,0.00000,0.00000
+FedAvg,Standard,712,Rare,34,0.00000,2.94118
+FedAvg,Standard,712,Medium,49,28.57143,97.95918
+FedAvg,Standard,712,Frequent,188,82.97872,100.00000
+FedAvg,Weighted,712,Unseen,62,0.00000,0.00000
+FedAvg,Weighted,712,Rare,34,0.00000,5.88235
+FedAvg,Weighted,712,Medium,49,32.65306,95.91837
+FedAvg,Weighted,712,Frequent,188,79.25532,100.00000
+FedAvg,Rare shortlist,712,Unseen,62,0.00000,0.00000
+FedAvg,Rare shortlist,712,Rare,34,0.00000,23.52941
+FedAvg,Rare shortlist,712,Medium,49,28.57143,85.71429
+FedAvg,Rare shortlist,712,Frequent,188,82.97872,100.00000
+FedAvg,Standard,713,Unseen,62,0.00000,0.00000
+FedAvg,Standard,713,Rare,34,0.00000,2.94118
+FedAvg,Standard,713,Medium,49,28.57143,97.95918
+FedAvg,Standard,713,Frequent,188,81.91489,100.00000
+FedAvg,Weighted,713,Unseen,62,0.00000,0.00000
+FedAvg,Weighted,713,Rare,34,0.00000,5.88235
+FedAvg,Weighted,713,Medium,49,24.48980,97.95918
+FedAvg,Weighted,713,Frequent,188,78.72340,100.00000
+FedAvg,Rare shortlist,713,Unseen,62,0.00000,0.00000
+FedAvg,Rare shortlist,713,Rare,34,0.00000,23.52941
+FedAvg,Rare shortlist,713,Medium,49,28.57143,81.63265
+FedAvg,Rare shortlist,713,Frequent,188,81.91489,100.00000
+FedProx,Standard,711,Unseen,62,0.00000,0.00000
+FedProx,Standard,711,Rare,34,0.00000,0.00000
+FedProx,Standard,711,Medium,49,26.53061,95.91837
+FedProx,Standard,711,Frequent,188,81.38298,100.00000
+FedProx,Weighted,711,Unseen,62,0.00000,0.00000
+FedProx,Weighted,711,Rare,34,0.00000,2.94118
+FedProx,Weighted,711,Medium,49,24.48980,95.91837
+FedProx,Weighted,711,Frequent,188,78.72340,100.00000
+FedProx,Rare shortlist,711,Unseen,62,0.00000,0.00000
+FedProx,Rare shortlist,711,Rare,34,0.00000,23.52941
+FedProx,Rare shortlist,711,Medium,49,26.53061,85.71429
+FedProx,Rare shortlist,711,Frequent,188,81.38298,100.00000
+FedProx,Standard,712,Unseen,62,0.00000,0.00000
+FedProx,Standard,712,Rare,34,0.00000,0.00000
+FedProx,Standard,712,Medium,49,28.57143,97.95918
+FedProx,Standard,712,Frequent,188,82.44681,100.00000
+FedProx,Weighted,712,Unseen,62,0.00000,0.00000
+FedProx,Weighted,712,Rare,34,0.00000,2.94118
+FedProx,Weighted,712,Medium,49,32.65306,93.87755
+FedProx,Weighted,712,Frequent,188,79.25532,100.00000
+FedProx,Rare shortlist,712,Unseen,62,0.00000,0.00000
+FedProx,Rare shortlist,712,Rare,34,0.00000,23.52941
+FedProx,Rare shortlist,712,Medium,49,28.57143,85.71429
+FedProx,Rare shortlist,712,Frequent,188,82.44681,100.00000
+FedProx,Standard,713,Unseen,62,0.00000,0.00000
+FedProx,Standard,713,Rare,34,0.00000,0.00000
+FedProx,Standard,713,Medium,49,26.53061,97.95918
+FedProx,Standard,713,Frequent,188,81.91489,100.00000
+FedProx,Weighted,713,Unseen,62,0.00000,0.00000
+FedProx,Weighted,713,Rare,34,0.00000,2.94118
+FedProx,Weighted,713,Medium,49,28.57143,95.91837
+FedProx,Weighted,713,Frequent,188,79.78723,100.00000
+FedProx,Rare shortlist,713,Unseen,62,0.00000,0.00000
+FedProx,Rare shortlist,713,Rare,34,0.00000,23.52941
+FedProx,Rare shortlist,713,Medium,49,26.53061,83.67347
+FedProx,Rare shortlist,713,Frequent,188,81.91489,100.00000

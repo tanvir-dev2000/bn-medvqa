@@ -1,0 +1,7 @@
+model,group,n,cer,wer,exact_n,digit_n,digits_preserved,digit_pct,capped_n,empty
+general,all,196,39.99899,67.90368,0,89,44,49.43820,10,0
+general,multiple,145,40.32449,68.04923,0,84,41,48.80952,10,0
+general,one,51,35.40160,65.89958,0,5,3,60.00000,0,0
+adapted,all,196,39.24140,66.09065,0,89,50,56.17978,26,0
+adapted,multiple,145,39.57255,66.22607,0,84,45,53.57143,26,0
+adapted,one,51,34.56414,64.22594,0,5,5,100.00000,0,0

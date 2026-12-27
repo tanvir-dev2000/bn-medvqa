@@ -1,0 +1,9 @@
+contrast,delta_pp,low,high,group
+FedAvg Weighted top1,-2.30230,-4.38114,-0.28436,all
+FedAvg Rare shortlist top5,0.30030,-1.68175,2.32323,all
+FedProx Weighted top1,-1.30130,-3.48718,0.75979,all
+FedProx Rare shortlist top5,0.60060,-1.47225,2.83497,all
+FedAvg Weighted top1,0.00000,0.00000,0.00000,rare
+FedAvg Rare shortlist top5,21.56863,9.09091,35.48387,rare
+FedProx Weighted top1,0.00000,0.00000,0.00000,rare
+FedProx Rare shortlist top5,23.52941,9.09091,38.46774,rare

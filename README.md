@@ -1,10 +1,73 @@
 # bn-medvqa · Federated medical VQA in Bangla and Banglish
 
-**CSE711** · Updated 27 Dec 2026 23:41, Dhaka (UTC+06:00) · **Visual comparison and Flower simulation complete**
+**CSE711** · Updated 27 Dec 2026 23:47, Dhaka (UTC+06:00) · **FedProx, rare answers and external normalization evaluated**
+
+[06 · FedProx](notebooks/06_fedprox.ipynb) · [07 · Rare answers](notebooks/07_rare.ipynb) · [08 · BanTMedQA](notebooks/08_external.ipynb)
 
 [Flower notebook](notebooks/05_flower.ipynb) · [Visual comparison](notebooks/04_visual.ipynb) · [Pooled baselines](notebooks/03_vqa_baselines.ipynb) · [Normalization](notebooks/02_normalization.ipynb) · [EDA](notebooks/01_eda.ipynb) · [Progress log](#progress-log) · [Reproduce](#reproduce-the-analysis)
 
 Can four simulated hospitals train a model that answers chest X-ray questions consistently across Bangla and different Banglish spellings?
+
+## Latest findings
+
+**Keep FedAvg as the baseline.** FedProx reduced the distance that local weights moved, with no clear accuracy advantage. A separate retrieval step recovered more rare answers among five candidates. Real-world normalization remains unreliable, especially for numbers. The official chest X-ray test is still unscored.
+
+### FedAvg versus FedProx
+
+| Input | Method | Accuracy % | Macro F1 % | Mean update norm |
+|---|---|---:|---:|---:|
+| Normalized | FedAvg | 50.55 | 4.04 | 6.47 |
+| Normalized | FedProx | 50.25 | 3.95 | 3.91 |
+| Raw | FedAvg | 47.65 | 3.45 | 6.42 |
+| Raw | FedProx | 47.75 | 3.47 | 4.22 |
+
+We replayed the same four clients, 20 rounds, three seeds and one local epoch per round. All 120 FedAvg accuracy measurements matched notebook 05. With μ fixed at 0.01, Flower FedProx penalized distance from the incoming classifier weights. On normalized inputs the sample-weighted mean L2 update norm fell by 39.5%. This describes how far each client moved from the global model.
+
+The normalized accuracy difference (FedProx minus FedAvg) was **−0.30 percentage points**, with a paired 95% bootstrap interval of −1.47 to +0.91. The raw difference was +0.10 points (−0.32 to +0.54). Both intervals include zero. These comparisons cover one partition and one penalty strength.
+
+![Validation trajectories and normalized model update size](reports/figures/prox.png)
+
+[Training code](scripts/proximal.py) · [Seeds](reports/prox-seeds.csv) · [Rounds](reports/prox-rounds.csv) · [Hospitals](reports/prox-sites.csv) · [Intervals](reports/prox-intervals.csv)
+
+### Rare answers and candidate retrieval
+
+Of 333 validation questions, 34 had a rare answer (1–10 occurrences in training), 49 had a medium-frequency answer (11–99), 188 had a frequent answer (100 or more) and 62 had an unseen answer. We retained all 333 for overall scores. Unseen answers are outside the classifier vocabulary.
+
+| Normalized inputs | Policy | Overall top-1 % | Overall top-5 % | Rare top-1 % | Rare top-5 % |
+|---|---|---:|---:|---:|---:|
+| FedAvg | Standard | 50.55 | 70.97 | 0.00 | 1.96 |
+| FedAvg | Weighted | 48.25 | 71.17 | 0.00 | 4.90 |
+| FedAvg | Rare shortlist | 50.55 | 71.27 | 0.00 | 23.53 |
+| FedProx | Standard | 50.25 | 70.77 | 0.00 | 0.00 |
+| FedProx | Weighted | 48.95 | 70.77 | 0.00 | 2.94 |
+| FedProx | Rare shortlist | 50.25 | 71.37 | 0.00 | 23.53 |
+
+![Accuracy and candidate coverage by training and retrieval policy](reports/figures/rare.png)
+
+- **Class weighting.** We retrained both heads with inverse square root frequency weights. Overall top-1 accuracy fell for both methods and rare top-1 stayed at zero.
+- **Rare shortlist.** We retained the standard model's first three candidates and reserved two slots for the nearest distinct rare answer centroids. The correct answer appeared in the five candidates for **8 of 34** rare questions under each strategy. The FedAvg rare top-5 gain was 21.57 points (paired 95% interval +9.09 to +35.48). The overall FedAvg top-5 gain was only 0.30 points (−1.68 to +2.32).
+- **Decision.** Use the shortlist only for retrieval experiments. The first answer remains unchanged and all rare first predictions were incorrect. Centroids use training feature sums that can expose singleton examples. They stay inside this simulation.
+
+[Retrieval code](scripts/rare.py) · [Per-seed scores](reports/rare-scores.csv) · [Frequency groups](reports/rare-bins.csv) · [Intervals](reports/rare-intervals.csv)
+
+### External normalization on BanTMedQA
+
+Both frozen ByT5-small checkpoints processed all 196 parallel questions. This evaluation used only the Banglish and Bangla text columns. No answers or images were needed. The gated data, individual predictions and patient text are excluded from Git.
+
+| Checkpoint | Character error % | Word error % | Exact questions | Digit runs preserved | Questions hitting generation cap |
+|---|---:|---:|---:|---:|---:|
+| General | 40.00 | 67.90 | 0/196 | 44/89 | 10 |
+| Medical-adapted | 39.24 | 66.09 | 0/196 | 50/89 | 26 |
+
+![External character error, word error and digit preservation by question length](reports/figures/external-normalization.png)
+
+**Numbers need explicit checks.** The adapted output changed, lost or added digit sequences in 39 of the 89 digit-bearing questions. This metric compares ordered digit runs after mapping decimal scripts to ASCII. It cannot detect all changes to decimal points, doses, units or meaning. These outputs should not be used for clinical decisions.
+
+The adapted model made fewer character errors on 99 questions, tied on 13 and made more on 84. CER changed by −0.76 points (paired 95% interval −1.82 to +0.36). The small difference is inconclusive. The 1.10% synthetic validation CER did not carry over to these real posts. Reference paraphrases and lost context may contribute to the gap.
+
+We split at word boundaries into 565 pieces of up to 90 UTF-8 bytes. Of the 196 posts, 145 required multiple pieces. We rejoined outputs before scoring, including capped generations. Both models were evaluated once under this protocol. Further development should use separate data to avoid tuning to the external test.
+
+[Evaluation code](scripts/external_eval.py) · [Aggregate results](reports/external-normalization.csv)
 
 ## Four hospitals with Flower FedAvg
 
@@ -132,6 +195,7 @@ Times are local to Dhaka. The most recent update appears first.
 
 | Date and time | Completed work | Evidence |
 |---|---|---|
+| 27 Dec 2026 23:47 | Compared FedProx, tested class weighting and rare retrieval, and evaluated two frozen normalizers on 196 posts | [06](notebooks/06_fedprox.ipynb) · [07](notebooks/07_rare.ipynb) · [08](notebooks/08_external.ipynb) |
 | 27 Dec 2026 23:41 | Compared six visual and text configurations, then completed 20-round FedAvg simulations with local and pooled controls | [Visual study](notebooks/04_visual.ipynb) · [Flower](notebooks/05_flower.ipynb) |
 | 27 Dec 2026 23:32 | Triaged all 132 mismatches, trained nine classifier heads and measured image dependence and normalization effects | [VQA notebook](notebooks/03_vqa_baselines.ipynb) · [Results](reports/vqa-summary.csv) |
 | 27 Dec 2026 23:26 | Generated 7,400 variants, trained two ByT5-small stages and evaluated both checkpoints on validation | [Pilot](notebooks/02_normalization.ipynb) · [Metrics](reports/normalization.csv) |
@@ -196,7 +260,7 @@ All **196** [BanTMedQA](https://huggingface.co/datasets/FaiyazAbdullah114708/Ban
 | Text only | 88 | 11 | 99 |
 | **All** | **125** | **71** | **196** |
 
-Reserve all 196 for external normalization testing after model selection. Only 37 cases support image-and-answer evaluation, so a single case changes the score by 2.7 percentage points. These posts span multiple specialties and include reports and photos. Report them separately from X-ray results. Do not grade the 71 missing references as failures.
+Notebook 08 used all 196 for external normalization evaluation after checkpoint selection. Only 37 cases support image-and-answer evaluation, so a single case changes the score by 2.7 percentage points. These posts span multiple specialties and include reports and photos. Report them separately from X-ray results. Do not grade the 71 missing references as failures.
 
 ## Experiment plan
 
@@ -255,6 +319,17 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 ```
 
 [Visual models](scripts/fusion.py) · [Client assignment](scripts/client_data.py) · [Flower driver](scripts/federation.py). Local caches and checkpoints stay in `runs/vision/` and `runs/flower/`.
+
+### Reproduce notebooks 06–08
+
+Run 06 after 05, then 07 using the final logits from 06. The external evaluation in 08 requires the two frozen checkpoints from 02 and your own approved local BanTMedQA file. It runs on a BF16-capable GPU. From the project root run the notebooks you have the inputs for.
+
+```bash
+source .venv312/bin/activate
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 notebooks/06_fedprox.ipynb
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 notebooks/07_rare.ipynb
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 notebooks/08_external.ipynb
+```
 
 ## Updating the team
 
