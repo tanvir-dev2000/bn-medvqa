@@ -1,0 +1,137 @@
+{
+  "vqa": {
+    "train": {
+      "questions": 3167,
+      "images": 1175,
+      "wordings": 917
+    },
+    "validation": {
+      "questions": 333,
+      "images": 130,
+      "wordings": 169
+    },
+    "test": {
+      "questions": 200,
+      "images": 191,
+      "wordings": 122
+    }
+  },
+  "coverage": {
+    "abnormality": {
+      "validation": 68,
+      "covered": 68,
+      "unseen": 0,
+      "train labels": 5,
+      "coverage %": 100.0
+    },
+    "condition": {
+      "validation": 70,
+      "covered": 23,
+      "unseen": 47,
+      "train labels": 392,
+      "coverage %": 32.9
+    },
+    "modality": {
+      "validation": 65,
+      "covered": 65,
+      "unseen": 0,
+      "train labels": 12,
+      "coverage %": 100.0
+    },
+    "organ": {
+      "validation": 67,
+      "covered": 66,
+      "unseen": 1,
+      "train labels": 22,
+      "coverage %": 98.5
+    },
+    "position": {
+      "validation": 63,
+      "covered": 49,
+      "unseen": 14,
+      "train labels": 207,
+      "coverage %": 77.8
+    }
+  },
+  "tlit": {
+    "train": {
+      "raw": 245727,
+      "paired": 42864,
+      "kept": 38812,
+      "inputs": 38787,
+      "multi-target inputs": 25,
+      "median chars": 44
+    },
+    "val": {
+      "raw": 1500,
+      "paired": 1500,
+      "kept": 1500,
+      "inputs": 1500,
+      "multi-target inputs": 0,
+      "median chars": 41
+    },
+    "test": {
+      "raw": 2500,
+      "paired": 2500,
+      "kept": 2499,
+      "inputs": 2499,
+      "multi-target inputs": 0,
+      "median chars": 43
+    }
+  },
+  "medical": {
+    "image-text": {
+      "missing": 60,
+      "answered": 37
+    },
+    "text": {
+      "missing": 11,
+      "answered": 88
+    }
+  },
+  "dual": {
+    "banglish_bangla_transliteration": {
+      "rows": 1122189
+    },
+    "banglish_english_translation": {
+      "rows": 119727
+    },
+    "banglish_merged_dual_task": {
+      "rows": 1122998,
+      "missing input": 0,
+      "Bangla pairs": 1122531,
+      "English pairs": 120602,
+      "both targets": 120135
+    },
+    "validation": {
+      "rows": 112253,
+      "missing input": 0,
+      "Bangla pairs": 112253,
+      "English pairs": 12171,
+      "both targets": 12171
+    },
+    "test": {
+      "rows": 112254,
+      "missing input": 0,
+      "Bangla pairs": 112254,
+      "English pairs": 12228,
+      "both targets": 12228
+    },
+    "train": {
+      "rows": 898024,
+      "missing input": 0,
+      "Bangla pairs": 898024,
+      "English pairs": 95736,
+      "both targets": 95736
+    }
+  },
+  "overlap": {
+    "Within train repeats beyond first": 1672,
+    "Train vs own held-out": 680,
+    "Validation vs test": 48,
+    "Paired train vs TLit train": 25296,
+    "Paired train vs TLit held-out": 2431,
+    "Paired train vs BanTMedQA": 0
+  },
+  "additional_candidates": 868091
+}

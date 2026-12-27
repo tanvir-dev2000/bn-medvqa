@@ -34,3 +34,16 @@ To rebuild with uv, Git, curl and unzip, run `bash setup.sh --optional`. Omit th
 The prepared split has 3,167 training, 333 validation and 200 test questions across 1,496 distinct decoded images overall. No exact train/test matches were found by image ID or pixels. After cleaning, BanglaTLit provides 38,812 training pairs, 1,500 validation pairs and 2,499 test pairs.
 
 The [answer profile](reports/answers.json) uses trimmed Bangla strings. Of 620 training labels, 512 occur only once. A classifier restricted to observed training answers cannot exactly match 62 of 333 validation targets. Its best possible raw exact-match accuracy on this split is 81.38%. Review equivalent labels and evaluate open-ended questions separately before deciding on a fixed vocabulary. Keep the original strings for scoring.
+
+## Four-dataset EDA
+
+Open the [executed notebook](notebooks/01_eda.ipynb) for plots, checks and interpretation. The [aggregate results](reports/eda.json) are also available as JSON.
+
+To rerun, use the optional setup above. Place the independently approved [BanTMedQA](https://huggingface.co/datasets/FaiyazAbdullah114708/BanTMedQA) test Parquet file in `data/BanTMedQA/`. Keep this gated data private. From the repository root, activate the environment and run the notebook with JupyterLab or the following command.
+
+```bash
+source .venv312/bin/activate
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=900 notebooks/01_eda.ipynb
+```
+
+Review saved outputs for sensitive data before each push. The notebook displays aggregates only. BanglaDual inputs overlap with 2,431 distinct held-out BanglaTLit inputs, so exclude matches before combining training sets. The EDA counts candidates without modifying training files.
